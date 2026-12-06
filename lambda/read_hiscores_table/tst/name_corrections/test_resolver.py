@@ -11,16 +11,11 @@ def test_untracked_player_is_noop():
     assert aliases == {"ElderPlinius"}
 
 
-def test_resolve_old_name_to_canonical():
-    canonical, aliases = resolve_aliases("GI Jobra")
-    assert canonical == "DrPlingo0"
-    assert aliases == {"GI Jobra", "DrPlingo0"}
-
-
-def test_resolve_new_name_still_returns_full_alias_set():
-    canonical, aliases = resolve_aliases("DrPlingo0")
-    assert canonical == "DrPlingo0"
-    assert aliases == {"GI Jobra", "DrPlingo0"}
+@pytest.mark.parametrize("name", ["GI Jobra", "DrPlingo0", "Dr Plingo"])
+def test_resolve_any_alias_to_canonical(name):
+    canonical, aliases = resolve_aliases(name)
+    assert canonical == "Dr Plingo"
+    assert aliases == {"GI Jobra", "DrPlingo0", "Dr Plingo"}
 
 
 @pytest.mark.parametrize("name", ["State Lad", "sstate", "state 0", "Daddy Kenobi"])
@@ -34,6 +29,7 @@ def test_independent_rename_pairs_do_not_cross_contaminate():
     _, aliases = resolve_aliases("GI Pliny")
     assert "GI Jobra" not in aliases
     assert "DrPlingo0" not in aliases
+    assert "Dr Plingo" not in aliases
 
 
 def test_synthetic_two_hop_chain_with_injected_map():

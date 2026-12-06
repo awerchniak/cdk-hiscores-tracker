@@ -1,7 +1,7 @@
 export const PLAYERS = [
   'ElderPlinius', 'Brec', 'IronDethaele', 'Gooner1212',
   'IronPlinius', 'Plinybis', 'Dr Moon Law', 'TealBingo',
-  'DrPlingo0', 'Daddy Kenobi',
+  'Dr Plingo', 'Daddy Kenobi',
 ]
 
 export const SKILLS = [
