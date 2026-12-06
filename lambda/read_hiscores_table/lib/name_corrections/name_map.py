@@ -27,4 +27,5 @@ NAME_CHANGES: Dict[str, str] = {
     "GI Pliny": "Plinybis",
     # commit 7b29dc0 (2025-05-03)
     "GI Jobra": "DrPlingo0",
+    "DrPlingo0": "Dr Plingo",
 }
