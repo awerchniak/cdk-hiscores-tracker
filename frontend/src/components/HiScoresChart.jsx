@@ -2,6 +2,9 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip, Legend, ResponsiveContainer,
 } from 'recharts'
+import {
+  parseTimestamp, timestampUnit, formatTime, buildTicks, buildDomain,
+} from '../timeAxis'
 
 const COLORS = [
   '#c9a227', '#ef5350', '#42a5f5', '#66bb6a',
@@ -64,8 +67,10 @@ export default function HiScoresChart({ data, selected, metric, category, captio
   const chartDataByTimestamp = new Map()
   for (const item of data) {
     const bucket = bucketTimestamp(item.timestamp)
+    const time = parseTimestamp(bucket)
+    if (Number.isNaN(time)) continue
     if (!chartDataByTimestamp.has(bucket)) {
-      chartDataByTimestamp.set(bucket, { timestamp: bucket })
+      chartDataByTimestamp.set(bucket, { timestamp: bucket, time })
     }
     const point = chartDataByTimestamp.get(bucket)
     for (const key of selected) {
@@ -76,7 +81,16 @@ export default function HiScoresChart({ data, selected, metric, category, captio
     }
   }
   const chartData = [...chartDataByTimestamp.values()]
-    .sort((a, b) => a.timestamp.localeCompare(b.timestamp))
+    .sort((a, b) => a.time - b.time)
+
+  // Plot on a numeric time axis rather than one category per timestamp, so
+  // stretches with no data (e.g. a week the collector was down) keep their
+  // real width instead of collapsing adjacent dates into neighbours.
+  const unit = chartData.length ? timestampUnit(chartData[0].timestamp) : 'day'
+  const minTime = chartData[0]?.time
+  const maxTime = chartData[chartData.length - 1]?.time
+  const xDomain = chartData.length ? buildDomain(minTime, maxTime, unit) : undefined
+  const xTicks = chartData.length ? buildTicks(xDomain[0], xDomain[1], unit) : undefined
 
   let lineIndex = 0
   const lines = players.flatMap((p, playerIdx) =>
@@ -108,7 +122,15 @@ export default function HiScoresChart({ data, selected, metric, category, captio
       <ResponsiveContainer width="100%" height={420}>
         <LineChart data={chartData} margin={{ top: 5, right: 30, left: 10, bottom: 5 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#3a3a3a" />
-          <XAxis dataKey="timestamp" tick={{ fill: '#e8d5a3', fontSize: 11 }} />
+          <XAxis
+            dataKey="time"
+            type="number"
+            scale="time"
+            domain={xDomain}
+            ticks={xTicks}
+            tickFormatter={ms => formatTime(ms, unit)}
+            tick={{ fill: '#e8d5a3', fontSize: 11 }}
+          />
           <YAxis
             domain={zoomYAxis ? ['auto', 'auto'] : [0, 'auto']}
             tickFormatter={formatValue}
@@ -117,6 +139,7 @@ export default function HiScoresChart({ data, selected, metric, category, captio
           />
           <Tooltip
             formatter={(value, name) => [Math.round(value).toLocaleString(), name]}
+            labelFormatter={ms => formatTime(ms, unit)}
             contentStyle={{ background: '#2d2d2d', border: '1px solid #5c4b1e', color: '#e8d5a3' }}
             labelStyle={{ color: '#e8d5a3', fontWeight: 600 }}
           />
