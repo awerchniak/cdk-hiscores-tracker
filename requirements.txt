@@ -1,4 +1,4 @@
 aws-cdk-lib>=2.259.0,<3
-boto3>=1.42.97,<2
+boto3[crt]>=1.42.97,<2
 constructs>=10.0.0,<11.0.0
 requests>=2.32.5,<3
